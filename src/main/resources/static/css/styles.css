@@ -221,6 +221,11 @@ main h2 {
     color: #ff7777;
 }
 
+.form-status.success {
+    color: #7cdf91;
+}
+
+
 /* Add Inventory page */
 
 /* Unique add price form */
@@ -236,6 +241,10 @@ main h2 {
 /* Shared inventory table styles used on both pages */
 #inventory-status {
     color: #cccccc;
+}
+
+#inventory-status.delete-success {
+    color: #ff7777;
 }
 
 /* Scrollable inventory table container */

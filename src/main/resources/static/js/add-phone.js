@@ -26,6 +26,7 @@ function validateAddPhoneForm() {
     addPhoneStatus.textContent = formIsValid
         ? ""
         : "Please fill in all fields with valid values.";
+    addPhoneStatus.classList.remove("success");
     addPhoneStatus.classList.toggle("error", !formIsValid);
 
     return formIsValid;
@@ -46,6 +47,11 @@ requiredFields.forEach((field) => {
     field.addEventListener("input", () => {
         const fieldIsValid = field.value.trim() !== "" && field.checkValidity();
         field.classList.toggle("invalid", !fieldIsValid);
+
+        if (addPhoneStatus.classList.contains("success")) {
+            addPhoneStatus.textContent = "";
+            addPhoneStatus.classList.remove("success");
+        }
 
         // Clear the status message when all fields become valid.
         if (!requiredFields.some((requiredField) => requiredField.classList.contains("invalid"))) {
@@ -96,10 +102,12 @@ addPhoneDialog.addEventListener("close", async () => {
         requiredFields.forEach((field) => field.classList.remove("invalid"));
         addPhoneStatus.textContent = "Phone added to inventory.";
         addPhoneStatus.classList.remove("error");
+        addPhoneStatus.classList.add("success");
     } catch (error) {
 
         // Display an error when the add request fails.
         addPhoneStatus.textContent = "Could not add phone. Check the browser console for details.";
+        addPhoneStatus.classList.remove("success");
         addPhoneStatus.classList.add("error");
         console.error("Phone add failed:", error);
     } finally {
