@@ -77,6 +77,7 @@ deleteForm.addEventListener("submit", async (event) => {
         selectedRow.remove();
         const remainingCount = document.querySelectorAll("#inventory-table tbody tr").length;
         deleteStatusMessage.textContent = `Phone deleted. ${remainingCount} phones remain.`;
+        deleteStatusMessage.classList.add("delete-success");
 
         // Close the dialog and clear the selected phone and row.
         deleteDialog.close();

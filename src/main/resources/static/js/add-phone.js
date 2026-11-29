@@ -8,6 +8,21 @@ const addPhoneForm = document.querySelector("#add-phone-form");
 const addPhoneStatus = document.querySelector("#add-phone-status");
 const addPhoneDialog = document.querySelector("#add-confirmation");
 const requiredFields = Array.from(addPhoneForm.querySelectorAll("[required]"));
+const storageFormatError =
+    "Enter storage as a number followed by GB or TB (for example, 128 GB).";
+let hasAttemptedSubmit = false;
+
+// isStorageFormatValid ensures that a storage input is a positive number followed by GB or TB
+function isStorageFormatValid(value) {
+    return /^\d+\s*(GB|TB)$/i.test(value.trim());
+}
+
+// isRequiredFieldValid ensures that an input is nonempty and is in valid format for each respective field
+function isRequiredFieldValid(field) {
+    return field.value.trim() !== ""
+        && field.checkValidity()
+        && (field.name !== "storage" || isStorageFormatValid(field.value));
+}
 
 // validateAddPhoneForm method checks each required field and updates its validation styling.
 function validateAddPhoneForm() {
@@ -15,17 +30,23 @@ function validateAddPhoneForm() {
 
     // Check that every required field is non-empty and valid.
     requiredFields.forEach((field) => {
-        const fieldIsValid = field.value.trim() !== "" && field.checkValidity();
+        const fieldIsValid = isRequiredFieldValid(field);
         field.classList.toggle("invalid", !fieldIsValid);
         if (!fieldIsValid) {
             formIsValid = false;
         }
     });
 
+    const storageValue = addPhoneForm.elements.storage.value.trim();
+    const storageFormatIsInvalid = storageValue !== "" && !isStorageFormatValid(storageValue);
+
     // Display a warning when the form contains invalid or empty fields.
-    addPhoneStatus.textContent = formIsValid
-        ? ""
-        : "Please fill in all fields with valid values.";
+    addPhoneStatus.textContent = storageFormatIsInvalid
+        ? storageFormatError
+        : formIsValid
+            ? ""
+            : "Please fill in all fields with valid values.";
+    addPhoneStatus.classList.remove("success");
     addPhoneStatus.classList.toggle("error", !formIsValid);
 
     return formIsValid;
@@ -38,14 +59,28 @@ addPhoneForm.addEventListener("submit", (event) => {
     // Open the confirmation dialog only when all form fields are valid.
     if (validateAddPhoneForm()) {
         addPhoneDialog.showModal();
+    } else {
+        hasAttemptedSubmit = true;
     }
 });
 
 // Required field input handlers update validation styling while the user edits the form.
 requiredFields.forEach((field) => {
     field.addEventListener("input", () => {
-        const fieldIsValid = field.value.trim() !== "" && field.checkValidity();
-        field.classList.toggle("invalid", !fieldIsValid);
+        const fieldIsValid = isRequiredFieldValid(field);
+        if (hasAttemptedSubmit) {
+            field.classList.toggle("invalid", !fieldIsValid);
+        }
+
+        if (addPhoneStatus.textContent === storageFormatError) {
+            addPhoneStatus.textContent = "";
+            addPhoneStatus.classList.remove("error");
+        }
+
+        if (addPhoneStatus.classList.contains("success")) {
+            addPhoneStatus.textContent = "";
+            addPhoneStatus.classList.remove("success");
+        }
 
         // Clear the status message when all fields become valid.
         if (!requiredFields.some((requiredField) => requiredField.classList.contains("invalid"))) {
@@ -94,12 +129,15 @@ addPhoneDialog.addEventListener("close", async () => {
         // Reset the form and display a successful submission status.
         addPhoneForm.reset();
         requiredFields.forEach((field) => field.classList.remove("invalid"));
+        hasAttemptedSubmit = false;
         addPhoneStatus.textContent = "Phone added to inventory.";
         addPhoneStatus.classList.remove("error");
+        addPhoneStatus.classList.add("success");
     } catch (error) {
 
         // Display an error when the add request fails.
         addPhoneStatus.textContent = "Could not add phone. Check the browser console for details.";
+        addPhoneStatus.classList.remove("success");
         addPhoneStatus.classList.add("error");
         console.error("Phone add failed:", error);
     } finally {
