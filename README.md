@@ -40,10 +40,12 @@ data/cellphonedata.txt
 
 From the project directory, run:
 
+Powershell:
 ```powershell
 .\mvnw spring-boot:run
 ```
-
+or
+Git Bash:
 ```bash
 ./mvnw.cmd spring-boot:run
 ```
@@ -82,6 +84,7 @@ Only one filter can be applied to each supported field at a time.
 
 From the project directory, run:
 
+Powershell:
 ```powershell
 javac -d target/classes `
   src/main/java/CellphoneInventory/Phone.java `
@@ -91,7 +94,8 @@ javac -d target/classes `
 
 java -cp target/classes CellphoneInventory.Main
 ```
-
+or
+Git Bash:
 ```bash
 javac -d target/classes \
   src/main/java/CellphoneInventory/Phone.java \
