@@ -111,14 +111,6 @@ public class PhoneInventoryController {
         }
     }
 
-    /**
-     * Searches the inventory using the filters supplied in the request body.
-     *
-     * @param request filter values to apply to the inventory
-     * @return phones that match the supplied filters
-     * @throws ResponseStatusException if the filters are invalid or inventory data
-     *                                cannot be loaded
-     */
 
     // searchPhones method searches inventory of phones with a request, returning a list of phones 
     // that fit the requested filters.
